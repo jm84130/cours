@@ -1,0 +1,3512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Citernes — Module</title>
+<style>
+    :root{
+      --text:#0f172a;
+      --muted:#334155;
+      --border:rgba(0,0,0,0.12);
+      --card: rgba(255,255,255,0.92);
+      --btn:#1f2937;
+      --btnText:#ffffff;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+    }
+
+    /* ===== FOND IDENTIQUE AU HUB ===== */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:url("https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20ecran.png");
+      background-size:cover;
+      background-position:center;
+      background-repeat:no-repeat;
+      transform:scale(1.02);
+      z-index:-2;
+    }
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background: rgba(255,255,255,0.62);
+      z-index:-1;
+    }
+
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:26px;
+      min-height:100vh;
+    }
+
+    h1{
+      margin:0;
+      border-bottom:2px solid #cbd5e1;
+      padding-bottom:10px;
+    }
+    .competence{
+      margin-top:6px;
+      font-weight:800;
+      color:#1e293b;
+    }
+
+    h2{
+      margin-top:28px;
+      border-bottom:1px solid #cbd5e1;
+      padding-bottom:6px;
+    }
+
+    /* Cadre commun (Activités 2-3-4 + base cohérente) */
+    .activity-box{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    }
+    /* Pour l’activité 1, on évite le double “cadre dans cadre” */
+    .activity-box.penduwrap{
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    /* =========================================================
+       ZONE PENDU (mise en page = ton fichier)
+    ========================================================= */
+    .pendu-layout{
+      display:flex;
+      gap:40px;
+      margin-top:18px;
+      align-items:flex-start;
+    }
+
+    /* Texte à gauche */
+    #texte {
+      width: 60%;
+      line-height: 1.6;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 10px rgba(0,0,0,0.08);
+      white-space: normal;
+      position: relative;
+      overflow-wrap: break-word;
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    /* Pendu à droite */
+    #right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      width: 40%;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    #pendu-container {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 10px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 300px;
+    }
+
+    #pendu-title {
+      text-align: center;
+      margin-bottom: 12px;
+      font-weight: 900;
+      font-size: 16px;
+      color: #111827;
+    }
+
+    #clavier {
+      margin-top: 10px;
+      text-align: center;
+      width: 100%;
+    }
+
+    #clavier button {
+      margin: 2px;
+      padding: 8px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 2px solid #007bff;
+      background: white;
+      color: #007bff;
+      transition: all 0.15s;
+      width: 36px;
+      height: 36px;
+      font-weight: 900;
+    }
+
+    #clavier button:disabled {
+      background: #e9ecef;
+      cursor: not-allowed;
+      color: #6c757d;
+      border-color: #dee2e6;
+      transform: none !important;
+    }
+
+    #clavier button:hover:not(:disabled) {
+      background: #007bff;
+      color: white;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.10);
+    }
+
+    #message {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 900;
+      min-height: 44px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.80);
+      border: 1px solid var(--border);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #legende-mot {
+      font-style: italic;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 12px;
+      color: #475569;
+      min-height: 20px;
+      padding: 8px;
+      background: rgba(255,255,255,0.80);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    /* “trous” */
+    .mot-trou {
+      font-weight: 900;
+      letter-spacing: 3px;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+      transition: all 0.15s;
+      display: inline-block;
+      background: #e6f2ff;
+      border: 2px solid #99ccff;
+      margin: 0 2px;
+      min-width: 70px;
+      text-align: center;
+      color: transparent;
+      text-shadow: 0 0 8px rgba(0,100,255,0.3);
+    }
+
+    .mot-trou:hover {
+      background: #cce5ff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+
+    .mot-actif {
+      background: #007bff !important;
+      color: white !important;
+      border: 2px solid #0056b3 !important;
+      text-shadow: none !important;
+      box-shadow: 0 0 15px rgba(0,123,255,0.45) !important;
+    }
+
+    .mot-reussi {
+      background: #d4edda !important;
+      color: #155724 !important;
+      border: 2px solid #c3e6cb !important;
+      text-shadow: none !important;
+      text-decoration: none !important;
+      cursor: default !important;
+    }
+
+    .mot-rate {
+      background: #f8d7da !important;
+      color: #721c24 !important;
+      border: 2px solid #f5c6cb !important;
+      text-shadow: none !important;
+      text-decoration: line-through !important;
+      cursor: default !important;
+    }
+
+    /* Styles “wiki” simples */
+    p { margin: 14px 0; line-height: 1.6; }
+
+    /* Bas de page : boutons demandés */
+    .footer-actions{
+      margin-top:26px;
+      display:flex;
+      gap:12px;
+      justify-content:flex-end;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      font-weight:900;
+      border-radius:12px;
+      padding:12px 14px;
+      background: var(--btn);
+      color: var(--btnText);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(0.98); }
+    .btn.secondary{
+      background: rgba(0,0,0,0.14);
+      color:#0b1220;
+    }
+
+    #note-finale{
+      margin-top:14px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display:none; /* affiché au verrouillage */
+    }
+    #note-finale strong{ font-weight:900; }
+
+    @media (max-width: 980px){
+      .pendu-layout{ flex-direction:column; }
+      #texte{ width:100%; max-height:none; }
+      #right-panel{ width:100%; position:static; }
+      #pendu-container{ max-width: 100%; }
+    }
+
+    @media print{
+      body{
+  background:
+    linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)),
+    url("https://raw.githubusercontent.com/jm84130/images-wiki/main/multimodal.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+      #right-panel{ display:none !important; }
+      .footer-actions{ display:none !important; }
+#btn-print{ display:none; }
+      #texte{ width:100%; max-height:none; overflow:visible; box-shadow:none; }
+      .mot-trou{ letter-spacing: normal; padding:0; background:none !important; color:black !important; border:none !important; min-width:0; text-shadow:none !important; }
+      .mot-actif, .mot-reussi, .mot-rate{ background:none !important; border:none !important; color:black !important; }
+    }
+  
+
+    /* ===== ACTIVITÉ 2 — Styles mots croisés ===== */
+    .crossword-wrap{
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap:18px;
+      align-items:start;
+    }
+    
+    .cw-grid{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    
+    .cw-row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background: rgba(255,255,255,0.65);
+    }
+    
+    .cw-num{
+      font-weight:900;
+      width:34px;
+      text-align:center;
+      background: rgba(0,0,0,0.08);
+      border-radius:10px;
+      padding:6px 0;
+      flex: 0 0 auto;
+    }
+    
+    .cw-cells{
+      display:flex;
+      gap:4px;
+      flex-wrap:wrap;
+    }
+    
+    .cw-cell{
+      width:32px;
+      height:32px;
+      text-align:center;
+      font-weight:900;
+      font-size:14px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,0.18);
+      background:#ffffff;
+      outline:none;
+      text-transform:uppercase;
+    }
+    
+    .cw-cell:disabled{
+      background:#f1f5f9;
+      color:#111827;
+    }
+    
+    .cw-status{
+      margin-left:auto;
+      font-weight:900;
+      font-size:13px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.8);
+      color:#334155;
+    }
+    
+    .cw-ok{
+      background: rgba(34,197,94,0.15) !important;
+      color:#065f46 !important;
+      border-color: rgba(34,197,94,0.35) !important;
+    }
+    
+    .cw-no{
+      background: rgba(239,68,68,0.12) !important;
+      color:#7f1d1d !important;
+      border-color: rgba(239,68,68,0.30) !important;
+    }
+    
+    .cw-clues{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px 14px;
+      background: rgba(255,255,255,0.75);
+    }
+    
+    .cw-clues h3{
+      margin:0 0 10px 0;
+      font-size:15px;
+      font-weight:900;
+    }
+    
+    .cw-clues ol{
+      margin:0;
+      padding-left:18px;
+      line-height:1.45;
+      font-size:13px;
+    }
+    
+    .cw-clues li{ margin:6px 0; }
+    
+    .cw-scoreline{
+      margin-top:12px;
+      font-weight:900;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.8);
+    }
+    
+    @media (max-width: 980px){
+      .crossword-wrap{ grid-template-columns:1fr; }
+    }
+/* ===== ACTIVITÉ 2 — Mots croisés (grille) ===== */
+.crossword2-wrap{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:16px;
+  align-items:start;
+}
+@media (max-width:980px){
+  .crossword2-wrap{ grid-template-columns:1fr; }
+}
+.crossword2-grid{
+  display:grid;
+  gap:2px;
+  padding:12px;
+  border:1px solid rgba(0,0,0,0.15);
+  border-radius:16px;
+  background:rgba(255,255,255,0.75);
+  width:fit-content;
+  max-width:100%;
+  overflow:auto;
+}
+.cw2-cell{
+  position:relative;
+  width:34px;
+  height:34px;
+  border-radius:8px;
+  border:1px solid rgba(0,0,0,0.15);
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.cw2-cell.block{
+  background:#111827;
+  border-color:#111827;
+}
+.cw2-cell input{
+  width:100%;
+  height:100%;
+  border:0;
+  outline:none;
+  background:transparent;
+  text-align:center;
+  font-weight:700;
+  font-size:16px;
+  text-transform:uppercase;
+}
+.cw2-num{
+  position:absolute;
+  top:2px;
+  left:4px;
+  font-size:10px;
+  opacity:0.85;
+  font-weight:700;
+}
+.clue-cols{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+@media (max-width:980px){
+  .clue-cols{ grid-template-columns:1fr; }
+}
+.cw2-note{ font-size:13px; opacity:0.9; }
+
+
+    /* ===== ACTIVITÉ 3 — Mise en forme (grilles, champs, résultats) ===== */
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch;}
+    @media (max-width: 980px){
+      .grid2, .grid3{ grid-template-columns: 1fr; }
+    }
+    .subq{
+      border:1px solid rgba(0,0,0,0.12);
+      border-radius:12px;
+      padding:10px;
+      background: rgba(255,255,255,0.75);
+    }
+    .subq label{
+      display:block;
+      font-weight:800;
+      margin-bottom:8px;
+      color:#0f172a;
+      font-size:13px;
+      line-height:1.35;
+    }
+    input.short, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,0.18);
+      font-weight:700;
+      outline:none;
+      background:#fff;
+    }
+    input.short:disabled, select:disabled{
+      background:#f1f5f9;
+      color:#0f172a;
+    }
+    .result{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.85);
+    }
+    .note{
+      margin-top:14px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.75);
+      color:#334155;
+      font-size:13px;
+    }
+.note.note-red{
+  color:#b91c1c !important;
+  font-weight:900;
+}
+  
+    /* ===== Ajustements esthétiques — Activité 3 ===== */
+    .note{
+      background: rgba(255,255,255,0.78);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      color: var(--text);
+    }
+    .qresource{
+      margin-top:8px;
+      font-size:13px;
+      color: var(--muted);
+    }
+    .qresource a{
+      color: inherit;
+      text-decoration: underline;
+    }
+    .resource{ text-align:center; }
+    .resimg{
+      display:block;
+      margin: 10px auto 0;
+      max-width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background:#fff;
+    }
+    /* ===== Activité 3 — Ressources vidéo + formules ===== */
+    .resvideo{
+      width:100%;
+      max-height:360px;
+      border-radius:14px;
+      border: 1px solid var(--border);
+      background:#fff;
+    }
+    .formula-box{
+      margin: 12px auto 0;
+      max-width: 520px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.85);
+      text-align:center;
+      font-weight:700;
+    }
+    .formula-box .resimg{
+      margin:0 auto;
+      border:none;
+      background:transparent;
+    }
+
+    .resimg.smallimg{
+      width: min(420px, 100%);
+      margin: 10px auto 0;
+    }
+    /* Photos E1 : éviter "trop gros" */
+    .side-by-side .resimg{
+      max-height: 260px;
+      object-fit: contain;
+    }
+    /* Champs de réponse (A-D + E) */
+    .q textarea{
+      border-radius: 14px;
+      border:1px solid rgba(0,0,0,0.18);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      background:#fff;
+    }
+    .q input.short, .q select{
+      border-radius: 14px;
+      border:1px solid rgba(0,0,0,0.18);
+      padding: 10px 12px;
+      font-size: 14px;
+      background:#fff;
+    }
+
+  
+    .counter.ok{background:#e7f7e7;color:#14532d;}
+    .counter.bad{background:#ffe5e5;color:#7f1d1d;}
+  
+    /* ===== V8 — Ajustements demandés (zones de réponse + E1) ===== */
+    .q textarea{
+      width:100%;
+      min-height:220px; /* hauteur doublée */
+      background: rgba(255,255,255,0.95);
+    }
+
+    /* E1 : photos côte à côte et plus lisibles */
+    .side-by-side{
+      grid-template-columns: 1fr 1fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .side-by-side{ grid-template-columns: 1fr; }
+    }
+    .side-by-side .resimg{
+      max-height: 380px;
+      object-fit: contain;
+    }
+
+  
+    /* ===== V9 — Compteurs + espacements ===== */
+    .qhead{ align-items:flex-start; }
+    .qhead .counter{ margin-left:auto; }
+    .resource{ margin: 14px 0 16px; }
+    .q textarea{ margin-top: 14px; }
+
+  
+    /* ===== V10 — E1 images côte à côte et pleine largeur ===== */
+    .q[data-qid="E1"] .side-by-side{
+      display:grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap:20px;
+      margin: 18px 0;
+    }
+    @media (max-width: 980px){
+      .q[data-qid="E1"] .side-by-side{
+        grid-template-columns: 1fr;
+      }
+    }
+    .q[data-qid="E1"] .side-by-side .resimg{
+      width:100%;
+      max-height:none;
+    }
+
+/* ===== Activité 3 : alternance image / réponse (50 / 50) ===== */
+
+.q[data-qid="A1"],
+.q[data-qid="A3"],
+.q[data-qid="B1"],
+.q[data-qid="B2"],
+.q[data-qid="C1"],
+.q[data-qid="C2"],
+.q[data-qid="C3"]{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:18px;
+  align-items:start;
+}
+
+/* Le header reste en pleine largeur */
+.q[data-qid="A1"] .qhead,
+.q[data-qid="A3"] .qhead,
+.q[data-qid="B1"] .qhead,
+.q[data-qid="B2"] .qhead,
+.q[data-qid="C1"] .qhead,
+.q[data-qid="C2"] .qhead,
+.q[data-qid="C3"] .qhead{
+  grid-column: 1 / -1;
+}
+
+/* Alternance */
+/* Image à droite */
+.q[data-qid="A1"] .resource,
+.q[data-qid="B1"] .resource,
+.q[data-qid="C1"] .resource,
+.q[data-qid="C3"] .resource{
+  grid-column: 2;
+}
+.q[data-qid="A1"] textarea,
+.q[data-qid="B1"] textarea,
+.q[data-qid="C1"] textarea,
+.q[data-qid="C3"] textarea{
+  grid-column: 1;
+}
+
+/* Image à gauche */
+.q[data-qid="A3"] .resource,
+.q[data-qid="B2"] .resource,
+.q[data-qid="C2"] .resource{
+  grid-column: 1;
+}
+.q[data-qid="A3"] textarea,
+.q[data-qid="B2"] textarea,
+.q[data-qid="C2"] textarea{
+  grid-column: 2;
+}
+
+/* Confort visuel */
+.q .resource{
+  margin:0;
+}
+.q textarea{
+  min-height:260px;
+}
+
+/* Mobile : retour en 1 colonne */
+@media (max-width: 980px){
+  .q[data-qid="A1"],
+  .q[data-qid="A3"],
+  .q[data-qid="B1"],
+  .q[data-qid="B2"],
+  .q[data-qid="C1"],
+  .q[data-qid="C2"],
+  .q[data-qid="C3"]{
+    grid-template-columns:1fr;
+  }
+}
+/* ===== FIX 1 : même hauteur image/réponse + alignement Y ===== */
+.q[data-qid="A1"],
+.q[data-qid="A3"],
+.q[data-qid="B1"],
+.q[data-qid="B2"],
+.q[data-qid="C1"],
+.q[data-qid="C2"],
+.q[data-qid="C3"]{
+  align-items: stretch;            /* les 2 colonnes ont la même hauteur */
+  grid-template-rows: auto 1fr;    /* ligne 1 = header, ligne 2 = contenu 50/50 */
+}
+
+.q[data-qid="A1"] .resource,
+.q[data-qid="A3"] .resource,
+.q[data-qid="B1"] .resource,
+.q[data-qid="B2"] .resource,
+.q[data-qid="C1"] .resource,
+.q[data-qid="C2"] .resource,
+.q[data-qid="C3"] .resource{
+  height: 100%;
+  display: flex;
+  align-items: center;      /* centre verticalement l’image */
+  justify-content: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(0,0,0,0.12);
+}
+
+.q[data-qid="A1"] .resource img,
+.q[data-qid="A3"] .resource img,
+.q[data-qid="B1"] .resource img,
+.q[data-qid="B2"] .resource img,
+.q[data-qid="C1"] .resource img,
+.q[data-qid="C2"] .resource img,
+.q[data-qid="C3"] .resource img{
+  width: 100%;
+  height: 100%;
+  max-height: 320px;        /* limite pour éviter l’effet “image géante” */
+  object-fit: contain;
+}
+
+.q[data-qid="A1"] textarea,
+.q[data-qid="A3"] textarea,
+.q[data-qid="B1"] textarea,
+.q[data-qid="B2"] textarea,
+.q[data-qid="C1"] textarea,
+.q[data-qid="C2"] textarea,
+.q[data-qid="C3"] textarea{
+  height: 100%;
+  min-height: 320px;        /* même hauteur “visuelle” que le bloc image */
+}
+/* ===== FIX 2 : espacement entre questions ===== */
+.q{
+  margin: 18px 0 26px;
+}
+
+  
+    
+    /* ===== ACTIVITÉ 3 — Alternance média / réponse ===== */
+    .qrow{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      margin-top:10px;
+    }
+
+    .qrow.reverse{ flex-direction: row-reverse; }
+    .qrow.equal-cols .qmedia{ flex: 0 0 50%; max-width:50%; }
+    .qrow.equal-cols .qanswer{ flex: 0 0 50%; max-width:50%; }
+    .qrow.no-media{ display:block; }
+    .qrow.no-media .qmedia{ display:none; }
+    .qrow.no-media .qanswer{ max-width:100%; }
+    .qmedia img.resimg{ width:100%; height:auto; max-height:320px; object-fit:contain; }
+    .qmedia img.resimg.short{ max-height:220px; }
+    .qmedia img.resimg.tall{ max-height:420px; }
+    .resvideo{ max-height:260px; }
+    .qrow.three-col{ display:block; }
+    .qrow.three-col .qmedia{ max-width:100%; flex:1 1 auto; }
+    .qrow.three-col .media-grid{ grid-template-columns:1fr 1fr 1fr; }
+    .qrow.three-col .qanswer{ max-width:100%; }
+
+    .qrow.reverse{ flex-direction: row-reverse; }
+    .qmedia{
+      flex: 0 0 42%;
+      max-width: 42%;
+    }
+    .qanswer{
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    @media (max-width: 980px){
+      .qrow, .qrow.reverse{ flex-direction: column; }
+      .qmedia{ flex: 1 1 auto; max-width: 100%; }
+    }
+    .media-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      align-items:stretch;
+    }
+    .media-grid > *{ flex:1 1 0; }
+    .resvideo{
+      width:100%;
+      max-height:220px;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,0.12);
+      background:#000;
+    }
+    .resimg{
+      width:100%;
+      height:auto;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,0.12);
+      display:block;
+    }
+    .resource-link{
+      display:inline-block;
+      margin-top:6px;
+      font-size:13px;
+      color:#0f172a;
+      opacity:0.9;
+    }
+
+
+    /* ===== ACTIVITÉ 4 — Types de conteneurs (drag & drop + descriptions) ===== */
+    .c4-layout{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:18px;
+      margin-top:12px;
+      align-items:start;
+    }
+    @media (max-width: 1100px){
+      .c4-layout{ grid-template-columns:1fr; }
+    }
+
+    .c4-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+    }
+    @media (max-width: 980px){
+      .c4-grid{ grid-template-columns:1fr; }
+    }
+
+    .c4-card{
+      background: rgba(255,255,255,0.92);
+      border:1px solid rgba(0,0,0,0.12);
+      border-radius:16px;
+      padding:14px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.06);
+    }
+
+    .c4-imgwrap{
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.85);
+      padding:10px;
+      height:220px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .c4-img{
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      border-radius:12px;
+    }
+
+    .c4-drop{
+      margin-top:12px;
+      border:2px dashed rgba(0,0,0,0.25);
+      border-radius:14px;
+      min-height:54px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+      background: rgba(255,255,255,0.70);
+    }
+    .c4-drop.dragover{
+      border-color: rgba(30,64,175,0.6);
+      background: rgba(219,234,254,0.65);
+    }
+    .c4-drop-hint{
+      color:#475569;
+      font-size:13px;
+      font-weight:700;
+    }
+    .c4-drop .c4-label{
+      width:100%;
+      justify-content:center;
+    }
+
+    .c4-bank{
+      background: rgba(255,255,255,0.92);
+      border:1px solid rgba(0,0,0,0.12);
+      border-radius:16px;
+      padding:14px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.06);
+      position:sticky;
+      top:16px;
+    }
+    .c4-bank-title{
+      font-weight:900;
+      margin-bottom:10px;
+    }
+    .c4-labels{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .c4-label{
+      user-select:none;
+      cursor:grab;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,0.18);
+      background: rgba(255,255,255,0.95);
+      padding:10px 12px;
+      font-weight:800;
+      text-align:center;
+    }
+    .c4-label:active{ cursor:grabbing; }
+
+    .c4-desc{
+      margin-top:12px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.78);
+      padding:12px;
+    }
+    .c4-desc-title{ font-size:13px; }
+    .c4-text{
+      width:100%;
+      min-height:120px;
+      margin-top:10px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,0.18);
+      padding:10px 12px;
+      font-family: Arial, sans-serif;
+      font-size:14px;
+      line-height:1.5;
+      background:#fff;
+      resize:vertical;
+    }
+
+    .locked .c4-label{ cursor:not-allowed; opacity:0.75; }
+
+  
+    /* ===== V14 — Correctifs demandés ===== */
+
+    /* Activité 3 : alignement parfait image/textarea (anti-régression) */
+    .q[data-qid="A1"], .q[data-qid="A3"],
+    .q[data-qid="B1"], .q[data-qid="B2"],
+    .q[data-qid="C1"], .q[data-qid="C2"], .q[data-qid="C3"]{
+      display:grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      grid-template-rows: auto 1fr auto !important;
+      grid-auto-flow: row dense !important;
+      gap:18px !important;
+      align-items:stretch !important;
+    }
+    .q[data-qid="A1"] .qhead, .q[data-qid="A3"] .qhead,
+    .q[data-qid="B1"] .qhead, .q[data-qid="B2"] .qhead,
+    .q[data-qid="C1"] .qhead, .q[data-qid="C2"] .qhead, .q[data-qid="C3"] .qhead{
+      grid-column:1 / -1 !important;
+      grid-row:1 !important;
+      margin-bottom:0 !important;
+    }
+    .q[data-qid="A1"] .resource, .q[data-qid="A3"] .resource,
+    .q[data-qid="B1"] .resource, .q[data-qid="B2"] .resource,
+    .q[data-qid="C1"] .resource, .q[data-qid="C2"] .resource, .q[data-qid="C3"] .resource{
+      grid-row:2 !important;
+      margin:0 !important;
+      height:100% !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      padding:12px !important;
+      border-radius:14px !important;
+      background: rgba(255,255,255,0.85) !important;
+      border: 1px solid rgba(0,0,0,0.12) !important;
+    }
+    .q[data-qid="A1"] textarea, .q[data-qid="A3"] textarea,
+    .q[data-qid="B1"] textarea, .q[data-qid="B2"] textarea,
+    .q[data-qid="C1"] textarea, .q[data-qid="C2"] textarea, .q[data-qid="C3"] textarea{
+      grid-row:2 !important;
+      margin:0 !important;
+      min-height:320px !important;
+      height:100% !important;
+    }
+    .q[data-qid="A1"] .resource{ grid-column:2 !important; }
+    .q[data-qid="A1"] textarea{ grid-column:1 !important; }
+    .q[data-qid="A3"] .resource{ grid-column:1 !important; }
+    .q[data-qid="A3"] textarea{ grid-column:2 !important; }
+    .q[data-qid="B1"] .resource, .q[data-qid="C1"] .resource, .q[data-qid="C3"] .resource{ grid-column:2 !important; }
+    .q[data-qid="B1"] textarea, .q[data-qid="C1"] textarea, .q[data-qid="C3"] textarea{ grid-column:1 !important; }
+    .q[data-qid="B2"] .resource, .q[data-qid="C2"] .resource{ grid-column:1 !important; }
+    .q[data-qid="B2"] textarea, .q[data-qid="C2"] textarea{ grid-column:2 !important; }
+
+    /* Espacement entre questions */
+    .q{ margin: 18px 0 28px; }
+
+    /* E1 : 2 images même hauteur et alignées */
+    .q[data-qid="E1"] .side-by-side{ align-items:stretch !important; }
+    .q[data-qid="E1"] .side-by-side .resource{
+      margin:0 !important;
+      height:100% !important;
+      display:flex !important;
+      flex-direction:column !important;
+      justify-content:center !important;
+    }
+    .q[data-qid="E1"] .side-by-side .resimg{
+      height: 460px !important;
+      max-height: 460px !important;
+      width:100% !important;
+      object-fit: contain !important;
+    }
+
+    /* Activité 4 : largeur comme les autres activités */
+    .c4-layout{
+      width:100% !important;
+      max-width: 100% !important;
+      grid-template-columns: 1fr 280px !important;
+    }
+    @media (max-width: 1100px){
+      .c4-layout{ grid-template-columns:1fr !important; }
+      .c4-bank{ position:static !important; }
+    }
+    .c4-bank{ max-width:280px; }
+
+    /* Compteurs activité 4 */
+    .c4-desc-head{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .c4-desc-head .counter{ margin-left:auto; }
+
+  
+    /* ===== V15 — Ajustements visuels (E1 + largeur activité 4) ===== */
+    /* E1 : images plus grandes pour lecture */
+    .q[data-qid="E1"] .side-by-side .resource{ padding: 12px !important; }
+    .q[data-qid="E1"] .side-by-side .resimg{ cursor: zoom-in; }
+
+    /* Activité 4 : resserrer l’ensemble (comme les autres activités) */
+    .c4-layout{
+      max-width: 980px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+/* ===== FIX FINAL : largeur activité 4 alignée sur les autres ===== */
+
+/* On contraint le cadre global de l’activité 4 */
+.activity-box .c4-layout{
+  max-width: 100%;
+}
+
+/* On force l’activité 4 à hériter de la largeur standard des autres activités */
+.activity-box{
+  max-width: 1150px;      /* même valeur que tes autres activités */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* On redonne de l’air aux colonnes photos */
+.c4-grid{
+  grid-template-columns: 1fr 1fr;   /* 2 photos larges */
+}
+
+/* Colonne étiquettes inchangée */
+.c4-layout{
+  grid-template-columns: 1fr 280px;
+}
+
+/* ===== Ajustement largeur interne Activité 4 ===== */
+
+/* Cadre global inchangé */
+.activity-box{
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Layout activité 4 : on donne plus d’air aux photos */
+.c4-layout{
+  display: grid;
+  grid-template-columns: 1fr 320px; /* colonne étiquettes inchangée */
+  gap: 24px;
+}
+
+/* Grille photos : colonnes plus larges */
+.c4-grid{
+  grid-template-columns: 1fr 1fr; /* 2 grandes colonnes */
+  gap: 24px;
+}
+
+/* Les cartes utilisent toute la largeur disponible */
+.c4-card{
+  width: 100%;
+}
+
+/* ===== PATCH FINAL A4 (prioritaire) ===== */
+.c4-layout{
+  max-width: none !important;          /* annule les 980px etc */
+  grid-template-columns: 1fr 320px !important; /* étiquettes inchangées */
+  gap: 24px !important;
+}
+
+.c4-grid{
+  grid-template-columns: 1fr 1fr !important;  /* 2 colonnes larges */
+  gap: 24px !important;
+}
+
+  
+
+/* ===== Activité 4 (citernes) : double photo (gaz) + zones plus compactes ===== */
+.c4-imgwrap.double{
+  height: 260px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  justify-items: center;
+}
+.c4-imgwrap.double .c4-img{
+  max-height: 240px;
+}
+.c4-desc .c4-text{
+  min-height: 70px;
+}
+
+
+/* ===== Corrections mise en page — Activité 3 ===== */
+.qresources{ margin-top:6px; font-size:13px; color: var(--muted); }
+.qresources a{ color: inherit; text-decoration: underline; }
+
+.qrow.equal-cols{ display:flex; gap:14px; align-items:flex-start; }
+.qrow.equal-cols .qmedia{ flex:0 0 50%; max-width:50%; }
+.qrow.equal-cols .qanswer{ flex:0 0 50%; max-width:50%; }
+
+.qrow.full-width{ display:block; }
+.qrow.full-width .qmedia{ display:none; }
+.qrow.full-width .qanswer{ max-width:100%; }
+
+.qrow.stacked{ display:block; }
+.qrow.stacked .qmedia{ max-width:100%; }
+.qrow.stacked .qanswer{ max-width:100%; margin-top:10px; }
+
+.media-grid{ display:grid; gap:10px; margin-top:10px; }
+.media-grid.grid2{ grid-template-columns: 1fr 1fr; }
+.media-grid.grid3{ grid-template-columns: 1fr 1fr 1fr; }
+
+.resvideo{ width:100%; border-radius:14px; border:1px solid var(--border); background:#fff; }
+.media-grid.grid2 .resvideo{ max-height:220px; }
+.resimg{ width:100%; border-radius:14px; border:1px solid var(--border); background:#fff; }
+
+.short-media .resimg{ max-height:220px; object-fit:contain; }
+.tall-media .resimg{ max-height:420px; object-fit:contain; }
+
+.media-grid.grid3 .resimg{ height:180px; object-fit:contain; }
+
+.q textarea{ min-height:140px; }
+.qrow.full-width textarea{ min-height:70px; } /* moitié quand pas d'image */
+h2{ margin-left:0; }
+
+/* ===== A3 calculs : champs structurés ===== */
+.time-pickers{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+.time-pickers .field label{ display:block; font-size:12px; color:#334155; margin-bottom:6px; }
+.time-pickers select{ width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+.hint{ margin-top:8px; font-size:12px; color:#64748b; }
+
+.calc-fields{ display:grid; grid-template-columns:repeat(4, minmax(140px,1fr)); gap:10px; margin-top:10px; }
+.calc-fields.one-row{ grid-template-columns: minmax(220px, 1fr); }
+.calc-fields .field label{ display:block; font-size:12px; color:#334155; margin-bottom:6px; }
+.calc-fields input, .calc-fields select{ width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+.answer-2col{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.answer-2col .col{ border:1px dashed rgba(0,0,0,0.12); border-radius:16px; padding:12px; background:rgba(255,255,255,0.75); }
+.answer-2col .colhead{ font-weight:800; margin-bottom:8px; color:#0f172a; }
+
+.mini-table{ margin-top:12px; border:1px solid rgba(0,0,0,0.10); border-radius:16px; overflow:hidden; }
+.mini-table .row{ display:grid; grid-template-columns:70px 1fr 1fr 1fr; gap:8px; padding:10px 12px; align-items:center; border-top:1px solid rgba(0,0,0,0.06); background:rgba(255,255,255,0.65); }
+.mini-table .row.head{ font-weight:800; background:rgba(241,245,249,0.9); border-top:none; }
+.mini-table input{ width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+
+
+/* --- Q20 : blocs température --- */
+.temp-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.temp-box{
+  border: 1px dashed rgba(0,0,0,0.18);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.72);
+}
+.temp-title{
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+</style>
+</head>
+<body>
+<script>
+(function () {
+  const cle = "cours_multimodal_verrouille";
+  const dureeBlocage = 60 * 60 * 1000; // 1 heure
+  const maintenant = Date.now();
+
+  const debut = Number(localStorage.getItem(cle) || 0);
+
+  // Déjà verrouillé ?
+  if (debut && (maintenant - debut) < dureeBlocage) {
+    const minutesRestantes = Math.ceil((dureeBlocage - (maintenant - debut)) / 60000);
+
+    // Attendre que le body existe, puis remplacer l'affichage
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.innerHTML = `
+        <h1>⛔ Accès bloqué</h1>
+        <p>Ce cours a déjà été ouvert sur ce poste.</p>
+        <p>Réessaie dans <b>${minutesRestantes}</b> minute(s).</p>
+      `;
+    });
+    return;
+  }
+
+  // Délai écoulé : on reset
+  if (debut && (maintenant - debut) >= dureeBlocage) {
+    localStorage.removeItem(cle);
+  }
+
+  // 👉 Verrouillage immédiat dès l’ouverture
+  localStorage.setItem(cle, String(Date.now()));
+})();
+</script>
+<div class="wrap">
+<h1>Le transport en citerne</h1>
+<div class="competence">Compétence : C5.1 – Contrôler conformité véhicule &amp; équipements</div>
+<h2>Activité 1 — Historique</h2>
+<div class="activity-box penduwrap">
+<div class="pendu-layout">
+<div id="texte">
+<!-- Le contenu sera injecté -->
+</div>
+<div id="right-panel">
+<div id="pendu-container">
+<div id="pendu-title">Sélectionne un mot à deviner</div>
+<canvas height="260" id="penduCanvas" width="260"></canvas>
+<div id="legende-mot"></div>
+</div>
+<div id="clavier"></div>
+<div id="message">Clique sur un mot dans le texte pour commencer</div>
+</div>
+</div>
+</div>
+<h2>Activité 2 — Mots croisés (définitions)</h2>
+<div class="activity-box">
+<div class="crossword2-wrap">
+<div aria-label="Grille de mots croisés" class="crossword2-grid" id="cw2Grid"></div>
+<div class="crossword2-clues">
+<h3>Définitions</h3>
+<div class="clue-cols">
+<div>
+<h4>Horizontal</h4>
+<ol id="cw2Across"></ol>
+</div>
+<div>
+<h4>Vertical</h4>
+<ol id="cw2Down"></ol>
+</div>
+</div>
+<p class="cw2-note" style="margin-top:10px;">
+<strong>Consigne :</strong> écris les mots composés <strong>sans espace</strong> (ex : TWISTLOCK).<br/>
+</p>
+</div>
+</div>
+</div>
+<h2>Problématique professionnelle</h2>
+<div class="activity-box">
+<div id="teacher-problem" style="margin-top:10px; padding:12px; border-radius:12px; border:1px dashed rgba(0,0,0,0.25); background: rgba(255,255,255,0.7);">
+<em>Les véhicules-citernes se ressemblent-ils tous, ou répondent-ils à des usages et des équipements différents ?</em>
+</div>
+</div>
+<h2>Activité 3 — Questions techniques</h2>
+<div class="activity-box">
+<p><b>Consigne :</b> réponds avec un vocabulaire professionnel. Pour certaines questions, une réponse courte est possible, mais elle doit rester précise.</p>
+<h3>3.1 — Les équipements d’une citerne</h3>
+<div class="q" data-qid="Q1" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 1 (4 pts) :</b> Explique le rôle d’un <b>brise-flots</b> dans une citerne (lien avec le ballant et la stabilité).</div>
+<div class="counter" data-for="Q1">0/50</div>
+</div>
+<div class="qrow equal-cols">
+<div class="qmedia">
+<div class="grid2 media-grid">
+<video class="resvideo" controls="" preload="metadata" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/inforisque-risque-pr%C3%A9vention-qse-hse-sst-s%C3%A9curit%C3%A9-healthandsafety-safety-safetyfirst-workplacesafety-risks-sant%C3%A9autravail-inforisque.fr-113-comments.mp4"></video>
+<video class="resvideo" controls="" preload="metadata" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/inforisque-risque-pr%C3%A9vention-qse-hse-sst-s%C3%A9curit%C3%A9-healthandsafety-safety-safetyfirst-workplacesafety-risks-sant%C3%A9autravail-inforisque.fr-86-comments.mp4"></video>
+</div>
+</div>
+<div class="qanswer">
+<textarea data-qid="Q1" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q1"></div>
+</div>
+<div class="q" data-qid="Q2" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 2 (2 pts) :</b> Quel est le rôle des <b>trous d’hommes</b> et dans quelles opérations professionnelles sont-ils utilisés ?</div>
+<div class="counter" data-for="Q2">0/50</div>
+</div>
+<div class="reverse short-media qrow">
+<div class="qmedia">
+<img alt="Trou d’homme / accès citerne" class="resimg short" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/trou%20dhomme.jpg"/>
+</div>
+<div class="qanswer">
+<textarea data-qid="Q2" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q2"></div>
+</div>
+
+
+<div class="q" data-qid="Q5" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 5 (3 pts) :</b> Explique le rôle d’un <b>clapet anti-retour</b> dans un circuit de chargement/déchargement.</div><div class="qresources">Ressource(s) : <a href="http://tankerparts-fr.com/1-tank-truck-equipment-parts.html" rel="noopener" target="_blank">pièces &amp; équipements citerne (tankerparts-fr.com)</a></div>
+<div class="counter" data-for="Q5">0/50</div>
+</div>
+<div class="full-width qrow no-media">
+<div class="qmedia">
+
+</div>
+<div class="qanswer">
+<textarea data-qid="Q5" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q5"></div>
+</div>
+
+<div class="q" data-qid="Q7" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 7 :</b> À quoi sert une <b>jauge</b> (contrôle de niveau) et à quels moments doit-elle être contrôlée ?</div><div class="qresources">Ressource(s) : <a href="http://tankerparts-fr.com/1-tank-truck-equipment-parts.html" rel="noopener" target="_blank">pièces &amp; équipements citerne (tankerparts-fr.com)</a></div>
+<div class="counter" data-for="Q7">0/50</div>
+</div>
+<div class="full-width qrow no-media">
+<div class="qmedia">
+
+</div>
+<div class="qanswer">
+<textarea data-qid="Q7" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q7"></div>
+</div>
+
+
+<div class="q" data-qid="Q10" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 10 (2 pts) :</b> Pourquoi la <b>mise à la masse / mise à la terre</b> est-elle indispensable lors de certaines opérations sur citerne ?</div>
+<div class="counter" data-for="Q10">0/50</div>
+</div>
+<div class="reverse short-media qrow">
+<div class="qmedia">
+<img alt="Mise à la terre / mise à la masse" class="resimg short" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/mise%20a%20la%20terre.jpg"/>
+</div>
+<div class="qanswer">
+<textarea data-qid="Q10" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q10"></div>
+</div>
+<h3>3.2 — Chargement / déchargement</h3>
+<div class="resource" style="margin-top:10px;">
+<a class="resource-link" href="https://fr.tenglongsealing.com/news/the-three-loading-method-of-iso-tank-container-69980518.html" rel="noopener" target="_blank">Ressource : méthodes de chargement (tenglongsealing.com)</a><br/>
+<a class="resource-link" href="https://www.tvw-fueltrucks.com/fr/nouvelles/quelle-est-la-difference-entre-un-chargement-par-le-haut-et-un-chargement-par-le-bas/" rel="noopener" target="_blank">Ressource : chargement par le haut / par le bas (tvw-fueltrucks.com)</a>
+</div>
+<div class="q" data-qid="Q11" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 11 :</b> Explique le principe d’un chargement / déchargement <b>par source</b> (chargement par le bas).</div>
+<div class="counter" data-for="Q11">0/50</div>
+</div>
+<div class="full-width qrow no-media">
+<div class="qmedia"></div>
+<div class="qanswer">
+<textarea data-qid="Q11" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q11"></div>
+</div>
+<div class="q" data-qid="Q12" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 12 :</b> Décris le principe d’un chargement / déchargement <b>par gravité</b> et indique ses limites.</div>
+<div class="counter" data-for="Q12">0/50</div>
+</div>
+<div class="reverse qrow no-media full-width">
+<div class="qmedia"></div>
+<div class="qanswer">
+<textarea data-qid="Q12" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q12"></div>
+</div>
+<div class="q" data-qid="Q13" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 13 :</b> Explique le principe d’un chargement / déchargement <b>par aspiration</b>.</div>
+<div class="counter" data-for="Q13">0/50</div>
+</div>
+<div class="full-width qrow no-media">
+<div class="qmedia"></div>
+<div class="qanswer">
+<textarea data-qid="Q13" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q13"></div>
+</div>
+<h3>3.3 — Vidéos : implosion</h3>
+<div class="q" data-qid="Q14" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 14 (3 pts)</b> À partir des vidéos, explique pourquoi une citerne peut <b>imploser</b> lors d’un déchargement/aspiration mal maîtrisé.</div>
+<div class="counter" data-for="Q14">0/50</div>
+</div>
+<div class="qrow equal-cols">
+<div class="qmedia">
+<div class="grid2 media-grid">
+<video class="resvideo" controls="" preload="metadata" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/Impressionnante%20implosion%20d%27un%20camion%20citerne.mp4"></video>
+<video class="resvideo" controls="" preload="metadata" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/Un%20camion%20se%20compresse%20d%27une%20fa%C3%A7on%20incroyable%20et%20tr%C3%A8s%20%C3%A9trange.mp4"></video>
+</div>
+</div>
+<div class="qanswer">
+<textarea data-qid="Q14" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q14"></div>
+</div>
+<h3>3.4 — Stabilité : le ballant</h3>
+<div class="q" data-qid="Q15" data-qtype="text">
+<div class="qhead">
+<div class="qtitle"><b>Question 15 (3 pts) :</b> Explique le phénomène de <b>ballant</b> et ses effets (virages, freinage).</div>
+<div class="counter" data-for="Q15">0/50</div>
+</div>
+<div class="qrow tall-media">
+<div class="qmedia">
+<img alt="Ballant (citerne partiellement remplie)" class="resimg tall" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/ballant.JPG"/>
+</div>
+<div class="qanswer">
+<textarea data-qid="Q15" placeholder="Réponse (minimum 50 caractères)..."></textarea>
+</div>
+</div>
+<div class="corr" hidden="" id="corr-Q15"></div>
+</div>
+<h3>3.5 — Débit, temps et exploitation</h3>
+<div class="q" data-qid="Q16" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 16 :</b> Une pompe débite <b>500 L/min</b>. La citerne contient <b>20 000 L</b>. Calcule le <b>temps</b> nécessaire pour vider entièrement la citerne.</div>
+  </div>
+  <div class="qrow no-media full-width">
+    <div class="qmedia"></div>
+    <div class="qanswer">
+      <div class="formula-box">d = V / t</div>
+      <div class="time-pickers">
+        <div class="field">
+          <label>Heures</label>
+          <select data-qid="Q16_h"><option value="0">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option></select>
+        </div>
+        <div class="field">
+          <label>Minutes</label>
+          <select data-qid="Q16_m"><option value="0">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+<option value="47">47</option>
+<option value="48">48</option>
+<option value="49">49</option>
+<option value="50">50</option>
+<option value="51">51</option>
+<option value="52">52</option>
+<option value="53">53</option>
+<option value="54">54</option>
+<option value="55">55</option>
+<option value="56">56</option>
+<option value="57">57</option>
+<option value="58">58</option>
+<option value="59">59</option></select>
+        </div>
+      </div>
+      <div class="hint">Sélectionne la durée totale.</div>
+    </div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q16"></div>
+</div>
+<div class="q" data-qid="Q17" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 17 :</b> On a une citerne de <b>10 000 L</b> à vider. La pompe a un débit initial de <b>500 L/min</b>, mais perd <b>10 % de débit</b> tous les <b>1 000 L</b> transférés. <br/>Combien de temps met-on pour la vider entièrement ?</div>
+  </div>
+  <div class="qrow no-media full-width">
+    <div class="qmedia"></div>
+    <div class="qanswer">
+      <div class="formula-box">d = V / t</div>
+      <div class="time-pickers">
+        <div class="field">
+          <label>Heures</label>
+          <select data-qid="Q17_h"><option value="0">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option></select>
+        </div>
+        <div class="field">
+          <label>Minutes</label>
+          <select data-qid="Q17_m"><option value="0">00</option>
+<option value="1">01</option>
+<option value="2">02</option>
+<option value="3">03</option>
+<option value="4">04</option>
+<option value="5">05</option>
+<option value="6">06</option>
+<option value="7">07</option>
+<option value="8">08</option>
+<option value="9">09</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+<option value="13">13</option>
+<option value="14">14</option>
+<option value="15">15</option>
+<option value="16">16</option>
+<option value="17">17</option>
+<option value="18">18</option>
+<option value="19">19</option>
+<option value="20">20</option>
+<option value="21">21</option>
+<option value="22">22</option>
+<option value="23">23</option>
+<option value="24">24</option>
+<option value="25">25</option>
+<option value="26">26</option>
+<option value="27">27</option>
+<option value="28">28</option>
+<option value="29">29</option>
+<option value="30">30</option>
+<option value="31">31</option>
+<option value="32">32</option>
+<option value="33">33</option>
+<option value="34">34</option>
+<option value="35">35</option>
+<option value="36">36</option>
+<option value="37">37</option>
+<option value="38">38</option>
+<option value="39">39</option>
+<option value="40">40</option>
+<option value="41">41</option>
+<option value="42">42</option>
+<option value="43">43</option>
+<option value="44">44</option>
+<option value="45">45</option>
+<option value="46">46</option>
+<option value="47">47</option>
+<option value="48">48</option>
+<option value="49">49</option>
+<option value="50">50</option>
+<option value="51">51</option>
+<option value="52">52</option>
+<option value="53">53</option>
+<option value="54">54</option>
+<option value="55">55</option>
+<option value="56">56</option>
+<option value="57">57</option>
+<option value="58">58</option>
+<option value="59">59</option></select>
+        </div>
+      </div>
+      <div class="hint">Tolérance d’arrondi : 2 minutes.</div>
+    </div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q17"></div>
+</div>
+<h3>3.6 — Masse, densité et MMA</h3>
+<div class="q" data-qid="Q18" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 18 :</b> Une citerne contient <b>18 m³</b> d’un produit de densité <b>0,85</b>. Calcule la <b>masse</b> de marchandise transportée.</div>
+<div class="formula-box"><strong>Formule de la densité</strong><br>Masse (t) = Volume (m³) × Densité</div>
+  </div>
+  <div class="qrow no-media full-width">
+    <div class="qmedia"></div>
+    <div class="qanswer">
+      <div class="calc-fields one-row">
+        <div class="field">
+          <label>Masse marchandise</label>
+          <input data-qid="Q18_masse" placeholder="" type="text"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q18"></div>
+</div><div class="q" data-qid="Q19" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 19 :</b> Une citerne contient <b>22 m³</b> d’un produit de densité <b>0,9</b>. À partir des informations figurant sur les plaques de tare du tracteur et de la semi-remorque, indique si le <b>MMA</b> est respecté.</div>
+<div class="formula-box"><strong>Formule de la densité</strong><br>Masse (t) = Volume (m³) × Densité</div>
+  </div>
+  <div class="qrow stacked">
+    <div class="qmedia">
+      <div class="grid2 media-grid">
+        <img alt="Plaque de tare tracteur" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/tare%20tracteur.jpg"/>
+        <img alt="Plaque de tare citerne" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20plaque%20de%20tare.JPG"/>
+      </div>
+    </div>
+    <div class="qanswer">
+      <div class="calc-fields">
+        <div class="field"><label>MMA</label><input data-qid="Q19_mma" type="text" placeholder=""></div>
+        <div class="field"><label>Masse marchandise</label><input data-qid="Q19_march" type="text" placeholder=""></div>
+        <div class="field"><label>CU (Charge utile)</label><input data-qid="Q19_cu" type="text" placeholder=""></div>
+        <div class="field"><label>Respect MMA ?</label>
+          <select data-qid="Q19_ok">
+            <option value=""></option>
+            <option value="OUI">OUI</option>
+            <option value="NON">NON</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q19"></div>
+</div>
+<div class="q" data-qid="Q20" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 20 :</b> Un produit transporté en citerne a une densité différente selon la température. <br/><b>Données :</b> volume = <b>22 m³</b> ; densité = <b>0,90 à 15°C</b> et <b>0,97 à 30°C</b>. À partir des plaques de tare, indique si le <b>MMA</b> est respecté <b>dans chaque situation</b>.</div>
+<div class="formula-box"><strong>Formule de la densité</strong><br>Masse (t) = Volume (m³) × Densité</div>
+  </div>
+  <div class="qrow stacked">
+    <div class="qmedia">
+      <div class="grid2 media-grid">
+        <img alt="Plaque de tare tracteur" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/tare%20tracteur.jpg"/>
+        <img alt="Plaque de tare citerne" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/plaque%20de%20tare/tare%20SR.jpg"/>
+      </div>
+    </div>
+    <div class="qanswer">
+
+      <div class="calc-fields" style="grid-template-columns:repeat(2, minmax(160px,1fr));">
+        <div class="field"><label>MMA</label><input data-qid="Q20_mma" type="text" placeholder=""/></div>
+        <div class="field"><label>CU</label><input data-qid="Q20_cu" type="text" placeholder=""/></div>
+      </div>
+
+      <div class="answer-2col" style="margin-top:12px;">
+        <div class="col">
+          <div class="colhead">À 15°C</div>
+          <div class="calc-fields" style="grid-template-columns:repeat(2, minmax(180px,1fr));">
+            <div class="field"><label>Masse marchandise</label><input data-qid="Q20_15_mass" type="text" placeholder=""/></div>
+            <div class="field"><label>Respect MMA ?</label>
+              <select data-qid="Q20_15_ok"><option value=""></option><option value="OUI">OUI</option><option value="NON">NON</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="colhead">À 30°C (densité 0,97)</div>
+          <div class="calc-fields" style="grid-template-columns:repeat(2, minmax(180px,1fr));">
+            <div class="field"><label>Masse marchandise</label><input data-qid="Q20_30_mass" type="text" placeholder=""/></div>
+            <div class="field"><label>Respect MMA ?</label>
+              <select data-qid="Q20_30_ok"><option value=""></option><option value="OUI">OUI</option><option value="NON">NON</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q20"></div>
+</div>
+
+<div class="q" data-qid="Q21" data-qtype="calc">
+  <div class="qhead">
+    <div class="qtitle"><b>Question 21 :</b> Une citerne multicuve transporte <b>7 produits différents</b> (volumes et densités fournis). À partir des plaques de tare, indique si le <b>MMA</b> est respecté.</div>
+<div class="formula-box"><strong>Formule de la densité</strong><br>Masse (t) = Volume (m³) × Densité</div>
+  </div>
+  <div class="qrow stacked">
+    <div class="qmedia">
+      <div class="grid2 media-grid">
+        <img alt="Plaque de tare tracteur" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/plaque%20de%20tare/2460534.Lg.jpg"/>
+        <img alt="Plaque de tare citerne" class="resimg" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20plaque%20de%20tare.JPG"/>
+      </div>
+      <div style="margin-top:10px; padding:10px 12px; border:1px dashed rgba(0,0,0,0.18); border-radius:14px; background:rgba(255,255,255,0.75);">
+        <strong>Données — 7 produits (volume &amp; densité)</strong>
+        <div style="overflow:auto; margin-top:8px;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr>
+                <th style="text-align:left; border-bottom:1px solid rgba(0,0,0,0.12); padding:6px;">Produit</th>
+                <th style="text-align:right; border-bottom:1px solid rgba(0,0,0,0.12); padding:6px;">Volume (m³)</th>
+                <th style="text-align:right; border-bottom:1px solid rgba(0,0,0,0.12); padding:6px;">Densité</th>
+                <th style="text-align:right; border-bottom:1px solid rgba(0,0,0,0.12); padding:6px;">Masse (t)</th>
+              </tr>
+            </thead>
+            <tbody>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Acide phosphorique</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">4</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">1,58</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m1" type="text" placeholder="" style="width:90px;" data-expected="6.32" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Soude caustique</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">4</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">1,53</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m2" type="text" placeholder="" style="width:90px;" data-expected="6.12" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Gazole</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">6</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">0,84</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m3" type="text" placeholder="" style="width:90px;" data-expected="5.04" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Essence</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">5</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">0,75</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m4" type="text" placeholder="" style="width:90px;" data-expected="3.75" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Lait</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">4</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">1,03</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m5" type="text" placeholder="" style="width:90px;" data-expected="4.12" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Huile végétale</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">4</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">0,92</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m6" type="text" placeholder="" style="width:90px;" data-expected="3.68" data-weight="0.1"></td></tr>
+<tr><td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">Mélasse</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">3</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);">1,40</td><td style="padding:6px; text-align:right; border-bottom:1px solid rgba(0,0,0,0.06);"><input data-qid="Q21_m7" type="text" placeholder="" style="width:90px;" data-expected="4.2" data-weight="0.1"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="text-align:center; margin-top:6px; font-size:12.5px; opacity:0.85;">Total volume : 30 m³</div>
+      </div>
+</div>
+
+    </div>
+    <div class="qanswer">
+      <div class="calc-fields">
+        <div class="field"><label>MMA</label><input data-qid="Q21_mma" type="text" data-expected="39.6" data-weight="0.5"></div>
+        <div class="field"><label>CU</label><input data-qid="Q21_cu" type="text" data-expected="27.84" data-weight="0.5"></div>
+      </div>
+      <div class="calc-fields one-row">
+        <div class="field"><label>Respect MMA ?</label>
+          <select data-qid="Q21_ok" data-expected="NON" data-weight="0.3"><option value=""></option><option value="OUI">OUI</option><option value="NON">NON</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="corr" hidden="" id="corr-Q21"></div>
+</div>
+<div class="counter" data-for="Q22"></div>
+</div>
+<div class="qrow reverse">
+<div class="qmedia"></div>
+<div class="qanswer">
+</div>
+</div>
+
+</div>
+
+<h2 style="text-align:center;">Activité 4 — Reconnaître les citernes</h2>
+<div class="activity-box">
+<p style="margin-top:0">
+<b>Consigne :</b> pour chaque photo, glisse-dépose l’étiquette du <b>type de citerne</b> sous l’image.
+    Ensuite, indique (en quelques mots) <b>quelles marchandises</b> cette citerne peut transporter.
+    <i>La partie “marchandises” n’est pas notée</i> : elle sert à vérifier ton raisonnement et ton vocabulaire.
+  </p>
+<div class="c4-layout">
+<div class="c4-grid">
+<div class="c4-card" data-cont="alimentaire">
+<div class="c4-imgwrap">
+<img alt="Citerne alimentaire" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20alimentaire.webp"/>
+</div>
+<div class="c4-drop" data-accept="alimentaire">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="alimentaire" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="assainissement">
+<div class="c4-imgwrap">
+<img alt="Citerne assainissement" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20assainissement.jpg"/>
+</div>
+<div class="c4-drop" data-accept="assainissement">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="assainissement" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="banane">
+<div class="c4-imgwrap">
+<img alt="Citerne banane" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20banane.jpg"/>
+</div>
+<div class="c4-drop" data-accept="banane">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="banane" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="laitiere">
+<div class="c4-imgwrap">
+<img alt="Citerne laitière" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20laitiere.jpg"/>
+</div>
+<div class="c4-drop" data-accept="laitiere">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="laitiere" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="petroliere">
+<div class="c4-imgwrap">
+<img alt="Citerne pétrolière" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20petroliere.jpg"/>
+</div>
+<div class="c4-drop" data-accept="petroliere">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="petroliere" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="pulverulente-alimentaire">
+<div class="c4-imgwrap">
+<img alt="Citerne pulvérulente alimentaire" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20pulve%20alim.jpg"/>
+</div>
+<div class="c4-drop" data-accept="pulverulente-alimentaire">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="pulverulente-alimentaire" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="pulverulente-plate">
+<div class="c4-imgwrap">
+<img alt="Citerne pulvérulente plate" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/pulve%20plate.png"/>
+</div>
+<div class="c4-drop" data-accept="pulverulente-plate">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="pulverulente-plate" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+<div class="c4-card" data-cont="gaz">
+<div class="c4-imgwrap double">
+<img alt="Citerne gaz (vue côté)" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20gaz%20cote.jpg"/>
+<img alt="Citerne gaz (vue arrière)" class="c4-img" src="https://raw.githubusercontent.com/jm84130/images-wiki/main/citerne%20image/citerne%20gaz%20cul.jpg"/>
+</div>
+<div class="c4-drop" data-accept="gaz">
+<span class="c4-drop-hint">Dépose ici l’étiquette</span>
+</div>
+<div class="c4-desc">
+<div class="c4-desc-head"><div class="c4-desc-title"><b>Marchandises possibles</b> (quelques mots)</div></div>
+<textarea class="c4-text" data-cid="gaz" placeholder="Ex : …"></textarea>
+<div class="result" hidden=""></div>
+</div>
+</div>
+</div>
+<div class="c4-bank">
+<div class="c4-bank-title">Étiquettes à placer</div>
+<div class="c4-labels" id="c4Labels">
+<div class="c4-label" draggable="true">citerne alimentaire</div>
+<div class="c4-label" draggable="true">citerne assainissement</div>
+<div class="c4-label" draggable="true">citerne banane</div>
+<div class="c4-label" draggable="true">citerne gaz</div>
+<div class="c4-label" draggable="true">citerne laitière</div>
+<div class="c4-label" draggable="true">citerne pétrolière</div>
+<div class="c4-label" draggable="true">citerne pulvérulente alimentaire</div>
+<div class="c4-label" draggable="true">citerne pulvérulente plate</div>
+</div>
+<div style="margin-top:12px; font-size:12px; color:#475569;">
+<b>Ressources :</b>
+        TIP Group (infos secteur)  •  OCAS (types de transport)
+      </div>
+</div>
+</div>
+</div>
+<div class="footer-actions">
+<button class="btn secondary" id="btn-print" type="button">🖨️ Imprimer</button>
+<button class="btn" id="btn-lock" type="button">🔒 Verrouiller mes réponses</button>
+</div>
+<div id="note-finale"></div>
+<script>
+/* =========================================================
+   MOTEUR PENDU
+========================================================= */
+
+const EXCLUSIONS = new Set([
+  "evp","teu","fcl","lcl",
+  "kg","g","t","tonne","tonnes","m","cm","mm","m3","m³","°c"
+]);
+
+let texteBrut = ``;
+const etatsMots = {};
+let motActifId = null;
+
+let scoreGlobal = 0;
+let totalMotsGlobal = 0;
+
+let verrouille = false;
+
+const TOUS_CARACTERES_CLAVIER = "ABCDEFGHIJKLMNOPQRSTUVWXYZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜ";
+
+function estLettre(ch) { return /[A-Za-zÀ-ÖØ-öø-ÿ-]/.test(ch); }
+function estValeurOuChiffre(mot) { return /\d/.test(mot); }
+function norm(m) { return (m || "").toLowerCase().trim(); }
+
+function creerTrous() {
+  let resultat = texteBrut;
+  const regex = /<span class="mot" data-mot="([^"]+)">([^<]+)<\/span>/gi;
+
+  const seenNormalized = new Set();
+
+  resultat = resultat.replace(regex, (match, motOriginal, texteAffiche) => {
+    const normalized = norm(motOriginal);
+
+    if (!normalized) return texteAffiche;
+    if (EXCLUSIONS.has(normalized)) return texteAffiche;
+    if (estValeurOuChiffre(normalized)) return texteAffiche;
+
+    if (seenNormalized.has(normalized)) return texteAffiche;
+    seenNormalized.add(normalized);
+
+    const id = "mot_" + Math.random().toString(36).slice(2, 11);
+
+    const displayArray = [];
+    for (let c of texteAffiche) {
+      if (estLettre(c) && c !== '-') displayArray.push("_");
+      else if (c === ' ') displayArray.push(' ');
+      else displayArray.push(c);
+    }
+
+    etatsMots[id] = {
+      original: texteAffiche,
+      normalized,
+      displayArray,
+      erreurs: 0,
+      lettresEssayees: new Set(),
+      termine: false,
+      resultat: null
+    };
+
+    const affichage = displayArray.join(" ");
+    return `<span class="mot-trou" data-id="${id}">${affichage}</span>`;
+  });
+
+  return resultat;
+}
+
+function renderTexte() {
+  for (const k of Object.keys(etatsMots)) delete etatsMots[k];
+  motActifId = null;
+  scoreGlobal = 0;
+
+  const htmlAvecTrous = creerTrous();
+  document.getElementById("texte").innerHTML = htmlAvecTrous;
+
+  totalMotsGlobal = Object.keys(etatsMots).length;
+  
+  document.querySelectorAll(".mot-trou").forEach(span => {
+    span.addEventListener("click", () => {
+      if (verrouille) return;
+      setMotActif(span.dataset.id);
+    });
+  });
+
+  const premier = document.querySelector(".mot-trou");
+  if (premier) setMotActif(premier.dataset.id);
+
+  dessinePendu(0);
+}
+
+function setMotActif(id) {
+  if (verrouille) return;
+  if (!etatsMots[id] || etatsMots[id].termine) return;
+  motActifId = id;
+
+  document.querySelectorAll(".mot-trou").forEach(s => {
+    s.classList.remove("mot-actif");
+    if (s.dataset.id === id) s.classList.add("mot-actif");
+  });
+
+  document.getElementById("pendu-title").textContent = "Mot à deviner :";
+  document.getElementById("message").textContent = "Choisis une lettre";
+  document.getElementById("message").style.color = "#0066cc";
+
+  dessinePendu(etatsMots[id].erreurs);
+  creerClavier();
+}
+
+/* Canvas */
+const canvas = document.getElementById("penduCanvas");
+const ctx = canvas.getContext("2d");
+
+function dessinePendu(nbErreurs) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+
+  // base
+  ctx.beginPath(); ctx.moveTo(40, 220); ctx.lineTo(100, 220); ctx.stroke();
+  // montant
+  ctx.beginPath(); ctx.moveTo(60, 220); ctx.lineTo(60, 40); ctx.stroke();
+  // traverse
+  ctx.beginPath(); ctx.moveTo(60, 40); ctx.lineTo(140, 40); ctx.stroke();
+
+  if (nbErreurs > 0) { ctx.beginPath(); ctx.moveTo(140, 40); ctx.lineTo(140, 70); ctx.stroke(); }
+  if (nbErreurs > 1) { ctx.beginPath(); ctx.arc(140, 90, 20, 0, Math.PI * 2); ctx.stroke(); }
+  if (nbErreurs > 2) { ctx.beginPath(); ctx.moveTo(140, 110); ctx.lineTo(140, 160); ctx.stroke(); }
+  if (nbErreurs > 3) { ctx.beginPath(); ctx.moveTo(140, 120); ctx.lineTo(120, 140); ctx.stroke(); }
+  if (nbErreurs > 4) { ctx.beginPath(); ctx.moveTo(140, 120); ctx.lineTo(160, 140); ctx.stroke(); }
+  if (nbErreurs > 5) { ctx.beginPath(); ctx.moveTo(140, 160); ctx.lineTo(125, 190); ctx.stroke(); }
+  if (nbErreurs > 6) { ctx.beginPath(); ctx.moveTo(140, 160); ctx.lineTo(155, 190); ctx.stroke(); }
+
+  ctx.fillStyle = nbErreurs >= 6 ? "#ff4444" : "#666";
+  ctx.font = "bold 14px Arial";
+  ctx.fillText(`Erreurs: ${nbErreurs}/7`, 170, 30);
+}
+
+function creerClavier() {
+  const clavier = document.getElementById("clavier");
+  clavier.innerHTML = "";
+
+  const lettres = TOUS_CARACTERES_CLAVIER.split("");
+  const rangees = [lettres.slice(0,10), lettres.slice(10,19), lettres.slice(19)];
+
+  rangees.forEach(r => {
+    const div = document.createElement("div");
+    div.style.marginBottom = "5px";
+
+    r.forEach(L => {
+      const btn = document.createElement("button");
+      btn.textContent = L;
+
+      if (verrouille) {
+        btn.disabled = true;
+      } else if (motActifId) {
+        const etat = etatsMots[motActifId];
+        if (etat.lettresEssayees.has(L.toLowerCase()) || etat.termine) btn.disabled = true;
+      }
+
+      btn.addEventListener("click", () => {
+        if (verrouille) return;
+        testerLettre(L.toLowerCase());
+      });
+      div.appendChild(btn);
+    });
+
+    clavier.appendChild(div);
+  });
+}
+
+function testerLettre(lettre) {
+  if (verrouille) return;
+
+  if (!motActifId) {
+    document.getElementById("message").textContent = "Sélectionne d'abord un mot !";
+    document.getElementById("message").style.color = "#ff6600";
+    return;
+  }
+
+  const etat = etatsMots[motActifId];
+  if (!etat || etat.termine) return;
+
+  if (etat.lettresEssayees.has(lettre)) {
+    document.getElementById("message").textContent = "Lettre déjà essayée !";
+    document.getElementById("message").style.color = "#ff9900";
+    return;
+  }
+
+  etat.lettresEssayees.add(lettre);
+
+  let bonne = false;
+  for (let i = 0; i < etat.normalized.length; i++) {
+    if (etat.normalized[i] === lettre && estLettre(etat.original[i])) {
+      etat.displayArray[i] = etat.original[i];
+      bonne = true;
+    }
+  }
+
+  if (!bonne) {
+    etat.erreurs++;
+    document.getElementById("message").textContent = `Non, pas de "${lettre.toUpperCase()}"`;
+    document.getElementById("message").style.color = "#ff4444";
+  } else {
+    document.getElementById("message").textContent = `Oui, "${lettre.toUpperCase()}" est bonne !`;
+    document.getElementById("message").style.color = "#44aa44";
+  }
+
+  const span = document.querySelector(`.mot-trou[data-id="${motActifId}"]`);
+  if (span) span.textContent = etat.displayArray.join(" ");
+
+  dessinePendu(etat.erreurs);
+  creerClavier();
+
+  if (etat.displayArray.join("") === etat.original) {
+    etat.termine = true;
+    etat.resultat = "gagné";
+    scoreGlobal++;
+    
+    span.classList.remove("mot-actif");
+    span.classList.add("mot-reussi");
+
+    document.getElementById("message").textContent = `Trouvé : "${etat.original}"`;
+    document.getElementById("message").style.color = "#44aa44";
+
+    setTimeout(() => {
+      const restants = Object.keys(etatsMots).filter(id => !etatsMots[id].termine);
+      if (restants.length > 0) setMotActif(restants[0]);
+      else {
+        document.getElementById("message").textContent = "🎉 Tout trouvé !";
+        document.getElementById("pendu-title").textContent = "Jeu terminé !";
+        creerClavier();
+      }
+    }, 700);
+  } else if (etat.erreurs >= 7) {
+    etat.termine = true;
+    etat.resultat = "perdu";
+
+    span.classList.remove("mot-actif");
+    span.classList.add("mot-rate");
+    span.textContent = etat.original;
+
+    document.getElementById("message").textContent = `Perdu : "${etat.original}"`;
+    document.getElementById("message").style.color = "#ff4444";
+
+    setTimeout(() => {
+      const restants = Object.keys(etatsMots).filter(id => !etatsMots[id].termine);
+      if (restants.length > 0) setMotActif(restants[0]);
+      else creerClavier();
+    }, 800);
+  }
+}
+
+/* API ajout de partie */
+window.PENDU = {
+  addPart(html) {
+    texteBrut += "\n\n" + html + "\n\n";
+    renderTexte();
+  },
+  resetAll() {
+    texteBrut = "";
+    renderTexte();
+  }
+};
+
+
+/* =========================================================
+   ACTIVITÉ 3 — CORRECTION (uniquement au verrouillage final)
+   Barème :
+   A1/5 A2/4 A3/3 A4/5
+   B1/4 B2/4 B3/5
+   C1/4 C2/4 C3/4
+   D1/5
+   E1/2.5 (0.5/bonne réponse)
+   E2/2.5 (0.5/bonne réponse)
+========================================================= */
+
+function normTxt(str){
+  return (str || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")  // accents
+    .replace(/['’]/g, "'")
+    .replace(/[^a-z0-9\s\-']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasAny(text, variants){
+  const t = normTxt(text);
+  return variants.some(v => t.includes(normTxt(v)));
+}
+
+function scoreKeywordQuestion(qid, groups, maxPts){
+  const ta = document.querySelector(`textarea[data-qid="${qid}"]`);
+  const txt = ta ? ta.value : "";
+  const len = (txt || "").replace(/\s+/g," ").trim().length;
+
+  // règle pro : si <50 caractères => 0 point
+  if(len < 50) return 0;
+
+  let ok = 0;
+  groups.forEach(g => {
+    const variants = Array.isArray(g) ? g : [g];
+    if(hasAny(txt, variants)) ok += 1;
+  });
+
+  const pts = (groups.length === 0) ? 0 : (ok / groups.length) * maxPts;
+  return Math.round(pts * 10) / 10;
+}
+
+function parseNumberLoose(str){
+  const s = (str || "").toString().toLowerCase().replace(",", ".").trim();
+  // extract first float
+  const m = s.match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+
+function approx(val, target, tol){
+  return Math.abs(val - target) <= tol;
+}
+
+window.gradeActivity3AndLock = function(){
+  // Pour l’instant : uniquement verrouiller l’activité 3 (correction + barème à ajouter ensuite)
+  document.querySelectorAll('.q textarea, .q select, .q input').forEach(el => el.disabled = true);
+  return { points: 0, max: 0 };
+};
+
+
+/* Boutons bas de page */
+document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+
+/* =========================================================
+   ACTIVITÉ 4 — Drag & drop + correction au verrouillage final
+   Partie 1 : 0,5 pt par étiquette bien placée (9) = /4,5
+   Partie 2 : /1,5 par conteneur (paliers mots-clés), min 50 caractères sinon 0 = /13,5
+   Total activité 4 : /18
+========================================================= */
+
+(function initActivity4(){
+  const bank = document.getElementById("c4Labels");
+  if(!bank) return;
+
+  let dragged = null;
+
+  function onDragStart(e){
+    const el = e.target.closest(".c4-label");
+    if(!el) return;
+    dragged = el;
+    e.dataTransfer.setData("text/plain", el.textContent || "");
+    e.dataTransfer.effectAllowed = "move";
+  }
+
+  function allowDrop(e){ e.preventDefault(); }
+
+  function dropToZone(e){
+    e.preventDefault();
+    const dz = e.currentTarget;
+    if(!dragged) return;
+
+    const existing = dz.querySelector(".c4-label");
+    if(existing) bank.appendChild(existing);
+
+    dz.innerHTML = "";
+    dz.appendChild(dragged);
+  }
+
+  function dropToBank(e){
+    e.preventDefault();
+    if(dragged) bank.appendChild(dragged);
+  }
+
+  // labels
+  bank.addEventListener("dragstart", onDragStart);
+  document.querySelectorAll(".c4-label").forEach(l => l.addEventListener("dragstart", onDragStart));
+
+  // dropzones
+  document.querySelectorAll(".c4-drop").forEach(dz => {
+    dz.addEventListener("dragover", (e)=>{ allowDrop(e); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", ()=> dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e)=>{ dz.classList.remove("dragover"); dropToZone(e); });
+  });
+
+  // bank droppable
+  bank.addEventListener("dragover", allowDrop);
+  bank.addEventListener("drop", dropToBank);
+})();
+
+function normStem(s){
+  return (s||"")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/['’]/g,"'")
+    .replace(/[^a-z0-9\s\-']/g, " ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function hasStem(txt, stem){
+  const t = normStem(txt);
+  const st = normStem(stem);
+  return st && t.includes(st);
+}
+
+window.gradeActivity4AndLock = function(){
+  const bank = document.getElementById("c4Labels");
+  const drops = Array.from(document.querySelectorAll(".c4-drop"));
+  const texts = Array.from(document.querySelectorAll(".c4-text"));
+
+  // lock UI
+  document.body.classList.add("locked");
+  document.querySelectorAll(".c4-label").forEach(l => l.setAttribute("draggable","false"));
+  drops.forEach(d => d.style.pointerEvents = "none");
+  if(bank) bank.style.pointerEvents = "none";
+  texts.forEach(t => t.disabled = true);
+
+  // Normalisation (accents / ponctuation) pour comparer les étiquettes
+  function keyLabel(s){
+    return (s || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")  // accents
+      .replace(/[^a-z0-9]+/g, " ")                       // ponctuation
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\s/g, "");                               // pas d'espaces
+  }
+
+  // Réponses attendues (type de citerne)
+  const expectedText = {
+    "alimentaire": "citerne alimentaire",
+    "assainissement": "citerne assainissement",
+    "banane": "citerne banane",
+    "gaz": "citerne gaz",
+    "laitiere": "citerne laitière",
+    "petroliere": "citerne pétrolière",
+    "pulverulente-alimentaire": "citerne pulvérulente alimentaire",
+    "pulverulente-plate": "citerne pulvérulente plate"
+  };
+
+  const max = 18;
+  const perGood = max / 8; // 2,25 par bonne étiquette
+
+  let points = 0;
+
+  drops.forEach(dz => {
+    const accept = dz.dataset.accept || "";
+    const lab = dz.querySelector(".c4-label");
+    const card = dz.closest(".c4-card");
+    const res = card ? card.querySelector(".result") : null;
+
+    const expTxt = expectedText[accept] || "";
+    const expKey = keyLabel(expTxt);
+    const gotTxt = lab ? (lab.textContent || "") : "";
+    const gotKey = keyLabel(gotTxt);
+
+    const ok = !!expKey && !!gotKey && (expKey === gotKey);
+    if(ok) points += perGood;
+
+    // Affichage correction (uniquement au verrouillage final)
+    if(res){
+      res.hidden = false;
+      res.style.borderColor = ok ? "rgba(22,163,74,0.55)" : "rgba(220,38,38,0.55)";
+      res.style.background = ok ? "rgba(220,252,231,0.60)" : "rgba(254,226,226,0.60)";
+      res.innerHTML = "";
+      res.hidden = true;
+}
+  });
+
+  return { points: Math.round(points * 10) / 10, max: max };
+};
+
+
+document.getElementById("btn-lock").addEventListener("click", () => {
+  if (verrouille) return;
+
+  verrouille = true;
+
+  // ===== 1) Verrouiller le pendu
+  document.getElementById("message").textContent = "🔒 Réponses verrouillées (plus aucune modification possible).";
+  document.getElementById("message").style.color = "#111827";
+  document.querySelectorAll(".mot-trou").forEach(s => s.style.pointerEvents = "none");
+  creerClavier();
+
+  // ===== 2) Corriger + verrouiller les mots croisés (activité 2)
+  let cw = { correct: 0, total: 0, points: 0 };
+  if (typeof window.gradeCrosswordAndLock === "function") {
+    cw = window.gradeCrosswordAndLock();
+  }
+
+  // ===== 3) Corriger + verrouiller l'activité 3 (questions A→E)
+  const a3 = (typeof window.gradeActivity3AndLock === "function")
+    ? window.gradeActivity3AndLock()
+    : { points: 0, max: 0 };
+
+  // ===== 4) Calcul note finale (sans afficher de sous-notes)
+  // Activité 1 : /5 (0,5 pt par mot trouvé)
+  const penduPoints = (typeof scoreGlobal !== "undefined") ? (scoreGlobal * 0.5) : 0;
+
+  // Activité 2 : /6 (déjà calculé par gradeCrosswordAndLock)
+  const crosswordPoints = cw.points || 0;
+
+  // Activité 3 : verrouillage uniquement (barème à ajouter ensuite)
+  const act3Points = (a3 && typeof a3.points==="number") ? a3.points : 0;
+
+  
+  const act3Max = (a3 && typeof a3.max==="number") ? a3.max : 0;
+// ===== 4) Corriger + verrouiller l'activité 4
+  const a4 = (typeof window.gradeActivity4AndLock === "function")
+    ? window.gradeActivity4AndLock()
+    : { points: 0, max: 0 };
+  const act4Points = a4.points || 0;
+
+  const totalPoints = penduPoints + crosswordPoints + act4Points + act3Points; // /29 (Activité 3 non comptée pour l’instant)
+  const maxPoints = 29 + act3Max;
+
+  const note20 = Math.round((totalPoints / maxPoints) * 20 * 10) / 10;
+
+  let appreciation = "À renforcer : revois le vocabulaire et les principes d’exploitation.";
+  if (note20 >= 16) appreciation = "Très bien : vocabulaire maîtrisé et analyse solide.";
+  else if (note20 >= 12) appreciation = "Bien : acquis satisfaisants, quelques points à consolider.";
+  else if (note20 >= 8) appreciation = "Moyen : compréhension partielle, travail à approfondir.";
+
+  const box = document.getElementById("note-finale");
+  box.style.display = "block";
+  box.innerHTML = `
+    <strong>Note finale du module : ${note20} / 20</strong><br>
+    <span>${appreciation}</span><br><br>
+    <em>Impression conseillée après verrouillage.</em>
+  `;
+
+  document.getElementById("btn-lock").disabled = true;
+  document.getElementById("btn-lock").style.opacity = "0.6";
+  document.getElementById("btn-lock").style.cursor = "not-allowed";
+});/* =========================================================
+   CONTENU CITERNE (10 mots max pour le pendu)
+========================================================= */
+PENDU.resetAll();
+
+PENDU.addPart(`
+<h3>Texte support — Histoire du camion-citerne</h3>
+
+<p>
+Les camions-<span class="mot" data-mot="citernes">citernes</span> ont une histoire riche qui remonte à plus d’un siècle.
+À l’origine, ces véhicules étaient liés à des usages simples : transporter de l’eau vers des zones éloignées grâce à un
+<span class="mot" data-mot="réservoir">réservoir</span> monté sur un chariot tiré par des chevaux.
+</p>
+
+<p>
+Au début des années 1900, l’utilisation des camions-citernes s’est étendue au transport de l’essence et d’autres
+<span class="mot" data-mot="carburants">carburants</span>. Pendant la Première Guerre mondiale, ils ont aussi servi à acheminer de l’eau,
+du carburant et des fournitures vers les lignes de front.
+</p>
+
+<p>
+Dans les années 1920 et 1930, les matériels deviennent plus avancés : apparition de réservoirs mieux conçus,
+de systèmes de <span class="mot" data-mot="pompage">pompage</span> plus efficaces et de dispositifs de
+<span class="mot" data-mot="sécurité">sécurité</span> plus durables. Le transport s’élargit aux produits chimiques, au lait et à d’autres liquides.
+</p>
+
+<p>
+Pendant la Seconde Guerre mondiale, les camions-citernes jouent un rôle crucial pour le transport de carburant et de fournitures.
+Ils sont également utilisés pour transporter de l’eau vers des zones endommagées par des bombardements ou d’autres actes de guerre.
+Après la guerre, le transport de pétrole et de produits pétroliers prend encore plus d’importance.
+</p>
+
+<p>
+Aujourd’hui, les camions-citernes transportent une grande variété de liquides et de produits en vrac. Ils sont conçus avec une gamme
+de dispositifs de sécurité, dont des systèmes de <span class="mot" data-mot="confinement">confinement</span> des déversements,
+et des technologies avancées de pompage et de <span class="mot" data-mot="surveillance">surveillance</span>.
+</p>
+
+<p>
+Parmi les évolutions récentes, on trouve les camions-citernes
+<span class="mot" data-mot="hybrides">hybrides</span> (électricité + diesel), plus efficaces et plus respectueux de l’environnement,
+ainsi que des systèmes de surveillance à distance. Ces systèmes utilisent des
+<span class="mot" data-mot="capteurs">capteurs</span> pour suivre l’état du contenu, notamment la température et la
+<span class="mot" data-mot="pression">pression</span>, et l’état du réservoir lui‑même. Cela aide à prévenir les accidents, les déversements
+et à garantir une exploitation plus sûre.
+</p>
+`);
+
+/* =========================================================
+   ACTIVITÉ 2 — MOTS CROISÉS (VRAIE GRILLE)
+   - Grille mixte horizontal/vertical + cases noires
+   - Correction uniquement au verrouillage final
+   - Tolérance accents / espaces / tirets (pro)
+========================================================= */
+
+function normalizeWord(str){
+  return (str || "")
+    .toUpperCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // accents
+    .replace(/[^A-Z0-9]/g, "");                       // espaces/tirets/etc
+}
+
+/*
+  Données de grille :
+  - grid : tableau de lignes avec # = case noire, lettre = case blanche (lettre attendue)
+  - nums : numérotation des cases de départ (format "x,y")
+  - across/down : entrées avec numéro, réponse, définition, et liste de cellules [x,y]
+*/
+const CW2 = {
+  "w": 15,
+  "h": 13,
+  "grid": [
+    "###G#L#########",
+    "###ALIMENTAIRE#",
+    "###Z#Q#########",
+    "#D##PULVERULENT",
+    "#E###I#########",
+    "#P#V#DANGEREUX#",
+    "SOURCE#########",
+    "#T#A##B########",
+    "BASCULANTE#####",
+    "#G####N########",
+    "#EMPOTAGE######",
+    "###I##N########",
+    "###S##E########"
+  ],
+  "nums": {
+    "3,0": 1,
+    "5,0": 2,
+    "3,1": 3,
+    "1,3": 4,
+    "4,3": 5,
+    "3,5": 6,
+    "5,5": 7,
+    "0,6": 8,
+    "6,7": 9,
+    "0,8": 10,
+    "1,10": 11,
+    "3,10": 12
+  },
+  "across": [
+    {
+      "number": 3,
+      "answer": "ALIMENTAIRE",
+      "clue": "Qualifie une citerne conçue pour transporter des produits destinés à la consommation, avec des règles d’hygiène strictes.",
+      "cells": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          1
+        ]
+      ]
+    },
+    {
+      "number": 5,
+      "answer": "PULVERULENT",
+      "clue": "Marchandise solide réduite en poudre ou en granulés, transportée en citerne spécifique.",
+      "cells": [
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          13,
+          3
+        ],
+        [
+          14,
+          3
+        ]
+      ]
+    },
+    {
+      "number": 7,
+      "answer": "DANGEREUX",
+      "clue": "Marchandise présentant des risques pour les personnes, les biens ou l’environnement lors du transport.",
+      "cells": [
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          12,
+          5
+        ],
+        [
+          13,
+          5
+        ]
+      ]
+    },
+    {
+      "number": 8,
+      "answer": "SOURCE",
+      "clue": "Mode de chargement ou de déchargement effectué par le bas de la citerne, sans accès par le dôme.",
+      "cells": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "number": 10,
+      "answer": "BASCULANTE",
+      "clue": "Se dit d’une citerne ou d’un équipement permettant une inclinaison afin de faciliter le déchargement par gravité.",
+      "cells": [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    {
+      "number": 11,
+      "answer": "EMPOTAGE",
+      "clue": "Opération consistant à charger une marchandise dans une citerne avant le transport.",
+      "cells": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          8,
+          10
+        ]
+      ]
+    }
+  ],
+  "down": [
+    {
+      "number": 1,
+      "answer": "GAZ",
+      "clue": "Marchandise transportée en citerne sous pression ou liquéfiée, nécessitant des équipements et des règles de sécurité spécifiques.",
+      "cells": [
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "number": 2,
+      "answer": "LIQUIDE",
+      "clue": "Marchandise fluide transportée en citerne, pouvant provoquer un phénomène de ballant lors du transport.",
+      "cells": [
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "number": 4,
+      "answer": "DEPOTAGE",
+      "clue": "Opération consistant à décharger une marchandise depuis une citerne vers une installation ou un réservoir.",
+      "cells": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "number": 6,
+      "answer": "VRAC",
+      "clue": "Mode de transport de marchandises sans emballage, directement contenues dans la citerne.",
+      "cells": [
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "number": 9,
+      "answer": "BANANE",
+      "clue": "Type de citerne à forme arrondie, principalement utilisée pour le transport de produits pulvérulents.",
+      "cells": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    },
+    {
+      "number": 12,
+      "answer": "PIS",
+      "clue": "Dispositif installé sur certaines citernes permettant le chargement ou le déchargement par le bas.",
+      "cells": [
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ]
+      ]
+    }
+  ]
+};
+
+/* NOTE :
+   Cette grille contient déjà un vrai croisement (TWISTLOCK croise TELESCOPIQUE sur le T).
+   Pour intégrer les 12 mots demandés, on agrandit la grille et on place aussi :
+   REFRIGERE, OPENTOP, FLATRACK, OPENSIDE, CAVALIER, GERBAGE.
+   (Je te le fais juste après si tu valides que ce format te convient.)
+*/
+
+function buildCrossword2(){
+  const gridEl = document.getElementById("cw2Grid");
+  const acrossEl = document.getElementById("cw2Across");
+  const downEl = document.getElementById("cw2Down");
+  if(!gridEl || !acrossEl || !downEl) return;
+
+  gridEl.innerHTML = "";
+  acrossEl.innerHTML = "";
+  downEl.innerHTML = "";
+
+  gridEl.style.gridTemplateColumns = `repeat(${CW2.w}, 34px)`;
+
+  // cells
+  for(let y=0; y<CW2.h; y++){
+    for(let x=0; x<CW2.w; x++){
+      const ch = CW2.grid[y][x];
+      const cell = document.createElement("div");
+      cell.className = "cw2-cell" + (ch === "#" ? " block" : "");
+      cell.dataset.x = String(x);
+      cell.dataset.y = String(y);
+
+      const key = `${x},${y}`;
+      if(CW2.nums[key]){
+        const n = document.createElement("div");
+        n.className = "cw2-num";
+        n.textContent = String(CW2.nums[key]);
+        cell.appendChild(n);
+      }
+
+      if(ch !== "#"){
+        const inp = document.createElement("input");
+        inp.maxLength = 1;
+        inp.autocomplete = "off";
+        inp.spellcheck = false;
+        inp.inputMode = "text";
+        inp.addEventListener("input", () => {
+          inp.value = String(inp.value || "").toUpperCase().slice(0,1);
+        });
+        cell.appendChild(inp);
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  // Défs : IMPORTANT => pas de double numéro
+  // On utilise <li value="n"> pour afficher les vrais numéros sans les dupliquer.
+  CW2.across.forEach(item => {
+    const li = document.createElement("li");
+    li.setAttribute("value", String(item.number));
+    li.textContent = item.clue;
+    acrossEl.appendChild(li);
+  });
+
+  CW2.down.forEach(item => {
+    const li = document.createElement("li");
+    li.setAttribute("value", String(item.number));
+    li.textContent = item.clue;
+    downEl.appendChild(li);
+  });
+}
+
+// Correction + verrouillage (appelée uniquement au verrouillage final)
+window.gradeCrosswordAndLock = function(){
+  const gridEl = document.getElementById("cw2Grid");
+  if(!gridEl) return { correct:0, total:0, points:0 };
+
+  const getTyped = (x,y) => {
+    const inp = gridEl.querySelector(`.cw2-cell[data-x="${x}"][data-y="${y}"] input`);
+    if(!inp) return "";
+    return normalizeWord(inp.value || "");
+  };
+
+  // lock
+  gridEl.querySelectorAll("input").forEach(inp => inp.disabled = true);
+
+  // Score par mot (0.5 pt chacun)
+  const all = [...CW2.across, ...CW2.down];
+  let correct = 0;
+
+  all.forEach(entry => {
+    const target = normalizeWord(entry.answer);
+    let typed = "";
+    entry.cells.forEach(([x,y]) => typed += getTyped(x,y));
+    typed = normalizeWord(typed);
+    if(typed === target) correct++;
+  });
+
+  const points = Math.round(correct * 0.5 * 10) / 10;
+  return { correct, total: all.length, points };
+};
+
+buildCrossword2();
+
+
+</script>
+<script>
+/* ===== V9 — Compteurs de caractères (guidage, pas de correction) ===== */
+(function(){
+  const MIN = 50;
+  const clean = (s) => (s||"").replace(/\s+/g," ").trim();
+
+  function update(){
+    document.querySelectorAll('.q[data-qtype="text"]').forEach(q => {
+      const qid = q.getAttribute("data-qid") || "";
+      const ta = q.querySelector("textarea");
+      const counter =
+        q.querySelector('.counter[data-for="'+qid+'"]') ||
+        q.querySelector(".counter");
+
+      if(!ta || !counter) return;
+
+      const n = clean(ta.value).length;
+      counter.textContent = n + "/" + MIN;
+      counter.classList.remove("ok","bad");
+      counter.classList.add(n >= MIN ? "ok" : "bad");
+    });
+  }
+
+  document.addEventListener("input", (e) => {
+    if(e.target && e.target.tagName === "TEXTAREA" && e.target.closest('.q[data-qtype="text"]')){
+      update();
+    }
+  });
+
+  // au chargement
+  update();
+})();
+</script>
+
+<script>
+/* === PATCH Q21 (exact + unité obligatoire) === */
+(function(){
+  function norm(s){ return (s||"").toString().trim(); }
+  function numPart(s){
+    const t = norm(s).replace(",", ".");
+    const m = t.match(/[-+]?\d+(?:\.\d+)?/);
+    return m ? m[0] : null;
+  }
+  function hasUnitT(s){
+    const t = norm(s).toLowerCase();
+    return /\b(t|tonne|tonnes)\b/.test(t);
+  }
+  function exactOk(user, expected){
+    const n = numPart(user);
+    if(!n) return false;
+    return n === expected;
+  }
+
+  window.gradeQ21 = function(){
+    let score = 0;
+    const ids = ["Q21_mma","Q21_cu","Q21_m1","Q21_m2","Q21_m3","Q21_m4","Q21_m5","Q21_m6","Q21_m7"];
+    ids.forEach(id=>{
+      const el = document.querySelector('[data-qid="'+id+'"]');
+      if(!el) return;
+      const expected = el.getAttribute("data-expected") || "";
+      const w = parseFloat(el.getAttribute("data-weight") || "0");
+      const v = el.value || "";
+      if(!hasUnitT(v)) return;           // unité obligatoire
+      if(exactOk(v, expected)) score += w; // exact (virgule ou point ok via parsing)
+    });
+    const okEl = document.querySelector('[data-qid="Q21_ok"]');
+    if(okEl){
+      const expected = (okEl.getAttribute("data-expected")||"").toUpperCase();
+      const w = parseFloat(okEl.getAttribute("data-weight") || "0");
+      const v = (okEl.value || "").toUpperCase();
+      if(v === expected) score += w;
+    }
+    return score; // max 2.0
+  };
+
+  // Hook: on lock, compute and store
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("#lockBtn, button#lockBtn, .lockBtn, button[data-action='lock']");
+    if(!btn) return;
+    try { window.__scoreQ21 = window.gradeQ21(); } catch(err) {}
+  });
+})();
+</script>
+
+
+<script>
+/* === PATCH Q18–Q20 (unité t/tonne obligatoire + valeurs attendues) === */
+(function(){
+  function norm(s){ return (s||"").toString().trim(); }
+  function numVal(s){
+    const t = norm(s).replace(",", ".").toLowerCase();
+    const m = t.match(/[-+]?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+  function hasUnitT(s){
+    const t = norm(s).toLowerCase();
+    return /\b(t|tonne|tonnes)\b/.test(t);
+  }
+  function numOk(user, expected){
+    const u = numVal(user);
+    const e = parseFloat(expected);
+    if(!isFinite(u) || !isFinite(e)) return false;
+    return Math.abs(u - e) < 1e-6; // exact numérique (virgule/point ok)
+  }
+
+  const spec = [
+    ["Q18_masse","15.3","0.5", true],
+    ["Q19_mma","41.44","0.5", true],
+    ["Q19_march","19.8","0.5", true],
+    ["Q19_cu","27.84","0.5", true],
+    ["Q19_ok","OUI","0.5", false],
+    ["Q20_mma","34.44","0.5", true],
+    ["Q20_cu","21","0.5", true],
+    ["Q20_15_mass","19.8","0.5", true],
+    ["Q20_15_ok","OUI","0.5", false],
+    ["Q20_30_mass","21.34","0.5", true],
+    ["Q20_30_ok","NON","0.5", false],
+  ];
+
+  function ensureAttrs(){
+    spec.forEach(function(row){
+      const qid=row[0], exp=row[1], w=row[2];
+      const el = document.querySelector('[data-qid="'+qid+'"]');
+      if(!el) return;
+      if(!el.getAttribute("data-expected")) el.setAttribute("data-expected", exp);
+      if(!el.getAttribute("data-weight")) el.setAttribute("data-weight", w);
+    });
+  }
+
+  window.gradeQ18to20 = function(){
+    ensureAttrs();
+    let score = 0;
+    spec.forEach(function(row){
+      const qid=row[0], exp=row[1], w=row[2], needsUnit=row[3];
+      const el = document.querySelector('[data-qid="'+qid+'"]');
+      if(!el) return;
+      const weight = parseFloat(el.getAttribute("data-weight") || w || "0");
+      const expected = el.getAttribute("data-expected") || exp || "";
+      if(el.tagName === "SELECT"){
+        const v = (el.value || "").toUpperCase();
+        if(v === (expected||"").toUpperCase()) score += weight;
+        return;
+      }
+      const v = el.value || "";
+      if(needsUnit && !hasUnitT(v)) return; // unité obligatoire
+      if(numOk(v, expected)) score += weight;
+    });
+    return score; // Q18+Q19+Q20 (à intégrer ensuite dans note finale)
+  };
+
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("#btn-lock, #lockBtn, button#btn-lock, button#lockBtn, .lockBtn, button[data-action='lock']");
+    if(!btn) return;
+    try { window.__scoreQ18to20 = window.gradeQ18to20(); } catch(err) {}
+  });
+
+})();
+</script>
+
+
+<script>
+/* === PATCH A3 SCORING (Q18-Q21) + unité obligatoire === */
+(function(){
+  function norm(s){ return (s||"").toString().trim(); }
+  function numPart(s){
+    const t = norm(s).replace(",", ".");
+    const m = t.match(/[-+]?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+  function hasUnitT(s){
+    const t = norm(s).toLowerCase();
+    return /\b(t|tonne|tonnes)\b/.test(t);
+  }
+  function almostEq(a,b){
+    return a !== null && b !== null && Math.abs(a-b) < 1e-9;
+  }
+  function gradeNumberWithUnit(selector, expected, pts){
+    const el = document.querySelector(selector);
+    if(!el) return 0;
+    const v = (el.value || "");
+    if(!hasUnitT(v)) return 0;
+    const n = numPart(v);
+    return almostEq(n, expected) ? pts : 0;
+  }
+  function gradeYesNo(selector, expected, pts){
+    const el = document.querySelector(selector);
+    if(!el) return 0;
+    const v = (el.value || "").toString().trim().toUpperCase();
+    return v === expected ? pts : 0;
+  }
+
+  // Activity 3 grader: currently only Q18-Q21 are scored (calculs)
+  window.gradeActivity3AndLock = function(){
+    let score = 0;
+    const max = 7.5; // Q18 (0.5) + Q19 (2.0) + Q20 (3.0) + Q21 (2.0)
+    // Q18: 15.3 t (0.5)
+    score += gradeNumberWithUnit('[data-qid="Q18_ans"]', 15.3, 0.5);
+
+    // Q19: MMA 41.44 t, masse 19.8 t, CU 27.84 t, respect OUI (0.5 each)
+    score += gradeNumberWithUnit('[data-qid="Q19_mma"]', 41.44, 0.5);
+    score += gradeNumberWithUnit('[data-qid="Q19_mass"]', 19.8, 0.5);
+    score += gradeNumberWithUnit('[data-qid="Q19_cu"]', 27.84, 0.5);
+    score += gradeYesNo('[data-qid="Q19_ok"]', "OUI", 0.5);
+
+    // Q20: MMA 34.44 t, CU 21 t, 15°C masse 19.8 t + OUI, 30°C masse 21.34 t + NON (0.5 each = 3.0)
+    score += gradeNumberWithUnit('[data-qid="Q20_mma"]', 34.44, 0.5);
+    score += gradeNumberWithUnit('[data-qid="Q20_cu"]', 21.0, 0.5);
+    score += gradeNumberWithUnit('[data-qid="Q20_15_mass"]', 19.8, 0.5);
+    score += gradeYesNo('[data-qid="Q20_15_ok"]', "OUI", 0.5);
+    score += gradeNumberWithUnit('[data-qid="Q20_30_mass"]', 21.34, 0.5);
+    score += gradeYesNo('[data-qid="Q20_30_ok"]', "NON", 0.5);
+
+    // Q21: reuse existing gradeQ21 if present, else do nothing
+    if(typeof window.gradeQ21 === "function"){
+      score += window.gradeQ21(); // max 2.0 per your barème
+    }
+
+    // Locking: if there is an existing lock behavior, call it
+    if(typeof window.lockActivity3Fields === "function"){
+      window.lockActivity3Fields();
+    } else {
+      // fallback: disable all inputs/selects within activity 3 container if it exists
+      const a3 = document.querySelector("#activity3, [data-activity='3']");
+      if(a3){
+        a3.querySelectorAll("input, textarea, select, button").forEach(el=>{
+          if(el.id === "lockBtn") return;
+          el.disabled = true;
+        });
+      }
+    }
+
+    return {points: score, max: max};
+  };
+})();
+</script>
+
+
+<script>
+/* === PATCH Q16/Q17 SCORING === */
+(function(){
+  function toMinutes(hSel, mSel){
+    const h = document.querySelector(hSel);
+    const m = document.querySelector(mSel);
+    if(!h || !m) return null;
+    const hh = parseInt(h.value,10);
+    const mm = parseInt(m.value,10);
+    if(isNaN(hh) || isNaN(mm)) return null;
+    return hh*60 + mm;
+  }
+
+  const oldGradeA3 = window.gradeActivity3AndLock;
+  window.gradeActivity3AndLock = function(){
+    const res = oldGradeA3();
+    let add = 0;
+
+    // Q16 exact = 40 min => 0.5 pt
+    const q16 = toMinutes('[data-qid="Q16_h"]','[data-qid="Q16_m"]');
+    if(q16 === 40) add += 0.5;
+
+    // Q17 tolérance ±2 min autour de 33 => 0.5 pt
+    const q17 = toMinutes('[data-qid="Q17_h"]','[data-qid="Q17_m"]');
+    if(q17 !== null && Math.abs(q17 - 33) <= 2) add += 0.5;
+
+    res.points += add;
+    res.max += 1.0;
+    return res;
+  };
+})();
+</script>
+
+
+<script>
+/* === FIX LOCK BUTTON RESPONSIVENESS === */
+(function(){
+  // Preserve existing lockAll if present
+  const _oldLockAll = window.lockAll;
+
+  window.lockAll = function(){
+    let a3res = null;
+    try{
+      if(typeof window.gradeActivity3AndLock === "function"){
+        a3res = window.gradeActivity3AndLock();
+      }
+    }catch(e){ console.error(e); }
+
+    // Call original lockAll logic if it existed
+    if(typeof _oldLockAll === "function"){
+      try{ _oldLockAll(); }catch(e){ console.error(e); }
+    }
+
+    return a3res;
+  };
+})();
+</script>
+
+<script>
+/* =========================================================
+   ANTI COPIER-COLLER (zones de réponse)
+   - désactive clic droit (menu contextuel) sur les champs
+   - bloque Ctrl/Cmd + V (coller), + C (copier), + X (couper)
+   - bloque l'événement "paste" (collage réel)
+========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  // ✅ Cible les champs "réponses" de l'activité 3
+  // (dans tes pages, c’est surtout les textareas des questions)
+  const champs = document.querySelectorAll(".q textarea");
+
+  champs.forEach(el => {
+    // 1) clic droit (évite "Coller")
+    el.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+    });
+
+    // 2) blocage direct du collage
+    el.addEventListener("paste", (e) => {
+      e.preventDefault();
+      alert("⛔ Coller est désactivé : réponse personnelle attendue.");
+    });
+
+    // 3) raccourcis clavier
+    el.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      const combo = (e.ctrlKey || e.metaKey);
+
+      if (combo && (k === "v" || k === "c" || k === "x")) {
+        e.preventDefault();
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
